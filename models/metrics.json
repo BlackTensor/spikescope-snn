@@ -1,0 +1,269 @@
+{
+  "schema_version": "1.0",
+  "phase": "7.4",
+  "project": "SpikeScope",
+  "generated_by": "python -m src.analysis.metrics",
+  "dataset": {
+    "name": "NAB realAWSCloudwatch ec2_cpu_utilization_5f5533",
+    "task": "point-wise anomaly detection on streaming univariate CPU telemetry"
+  },
+  "test_region": "W2 (held-out; never seen in training or model selection)",
+  "n_test_windows": 110,
+  "n_test_positive_windows": 19,
+  "base_rate": 0.17272727191448212,
+  "detection": {
+    "description": "Held-out W2 detection quality. Two operating points: 'default' theta=0.5 (untouched baseline) and 'tuned' theta = max-F1 on the FIT set only (never test). PR-AUC is threshold-free.",
+    "snn": {
+      "params": 641,
+      "checkpoint": {
+        "epoch": 64,
+        "val_loss": 0.4517318904399872,
+        "path": "C:\\Users\\shaya\\OneDrive\\Desktop\\Projects\\spikescope-snn\\models\\snn.pth"
+      },
+      "pr_auc": 0.49448473732376147,
+      "pr_auc_over_base_rate": 2.862806387450979,
+      "default": {
+        "label": "default (untouched baseline)",
+        "threshold": 0.5,
+        "precision": 0.3333333333333333,
+        "recall": 0.10526315789473684,
+        "f1": 0.16,
+        "pr_auc": 0.49448473732376147,
+        "tp": 2,
+        "fp": 4,
+        "fn": 17,
+        "tn": 87
+      },
+      "tuned": {
+        "label": "tuned (max-F1 threshold selected on FIT set only, never test)",
+        "threshold": 0.5841594338417053,
+        "selected_on": "fit windows (training region, all 19 W1 positives)",
+        "fit_f1_at_threshold": 0.3243243243243243,
+        "precision": 0.6666666666666666,
+        "recall": 0.10526315789473684,
+        "f1": 0.18181818181818182,
+        "pr_auc": 0.49448473732376147,
+        "tp": 2,
+        "fp": 1,
+        "fn": 17,
+        "tn": 90
+      },
+      "generalization": {
+        "fit_f1_tuned": 0.3243243243243243,
+        "test_f1_tuned": 0.18181818181818182,
+        "gap": 0.14250614250614246
+      }
+    },
+    "lstm": {
+      "params": 628,
+      "checkpoint": {
+        "epoch": 86,
+        "val_loss": 0.0008558938279747963,
+        "path": "C:\\Users\\shaya\\OneDrive\\Desktop\\Projects\\spikescope-snn\\models\\lstm.pth"
+      },
+      "pr_auc": 0.2223643985397824,
+      "pr_auc_over_base_rate": 1.2873728397092719,
+      "default": {
+        "label": "default (untouched baseline)",
+        "threshold": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "pr_auc": 0.2223643985397824,
+        "tp": 0,
+        "fp": 0,
+        "fn": 19,
+        "tn": 91
+      },
+      "tuned": {
+        "label": "tuned (max-F1 threshold selected on FIT set only, never test)",
+        "threshold": 0.7985498309135437,
+        "selected_on": "fit windows (training region, all 19 W1 positives)",
+        "fit_f1_at_threshold": 0.7142857142857143,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "pr_auc": 0.2223643985397824,
+        "tp": 0,
+        "fp": 0,
+        "fn": 19,
+        "tn": 91
+      },
+      "generalization": {
+        "fit_f1_tuned": 0.7142857142857143,
+        "test_f1_tuned": 0.0,
+        "gap": 0.7142857142857143
+      }
+    },
+    "framing": [
+      "On the held-out W2 anomaly the SNN outperforms the LSTM on EVERY metric: it ranks anomalies far better (PR-AUC 0.494 vs 0.222; ~2.9x vs ~1.3x the 0.173 base rate), and it is the ONLY model that flags any true W2 window at either threshold -- the LSTM detects nothing (P=R=F1=0).",
+      "The story is GENERALIZATION, not capacity. The two models have near-equal parameter budgets (SNN 641, LSTM 628) and the LSTM actually scored HIGHER on the training anomaly W1 (fit-F1 0.71 vs the SNN's 0.32). But W1 and W2 are different anomaly SHAPES: W1 is spiky, high-variance activity near the training baseline; W2 is a sustained downward LEVEL SHIFT onto a lower-valued regime. The dense LSTM reads the raw signal and overfit W1's shape, so it treats W2's low flat values as 'very normal' (it assigns the true W2 windows the lowest scores of all). The SNN's delta encoder responds to CHANGE, not absolute level, so it fires at the W2 onset even though it never saw a level-shift anomaly in training -- that is why it transfers.",
+      "HONESTY CAVEATS (do not oversell): (1) the SNN's absolute detection is still weak -- recall 0.105, it catches the W2 onset/edge but misses the flat plateau interior (the delta trade-off flagged in 3.4/5.4). 'SNN beats LSTM' here means 'catches the onset vs catches nothing', not 'solves the task'. (2) This rests on a SINGLE held-out anomaly event (19 windows; the whole dataset has only two labeled anomalies), so it is an illustrative generalization contrast, not a statistically robust benchmark. (3) The energy/compute comparison -- the project's actual headline -- is Phase 7; this table is detection quality only."
+    ]
+  },
+  "energy": {
+    "description": "Energy/compute proxy on the same W2 test stream. SNN op = event-driven ACCUMULATE (spikes x fan-out); LSTM op = dense MULTIPLY-ACCUMULATE every timestep. Kept on TWO bases -- synaptic-op (standard method) and count-everything (all arithmetic) -- both labeled.",
+    "is_estimate": true,
+    "estimate_label": "ENERGY ESTIMATE -- a proxy from literature-typical per-op costs (Horowitz 2014, 45 nm, 32-bit float), NOT a measured hardware result; counts arithmetic only, ignores memory/dataflow.",
+    "per_op_cost_pJ": {
+      "E_AC": 0.9,
+      "E_MAC": 4.6,
+      "ratio_MAC_over_AC": 5.111111111111111,
+      "source": "Horowitz, ISSCC 2014 (45 nm, 32-bit FP add 0.9 pJ, FP MAC 4.6 pJ); AC/MAC convention as in Sengupta 2019, Rathi & Roy 2021"
+    },
+    "snn_spike_activity": {
+      "layers": {
+        "input": {
+          "total_spikes": 99,
+          "n_neurons": 2,
+          "n_steps": 24,
+          "n_windows": 110,
+          "n_slots": 5280,
+          "density": 0.01875,
+          "sparsity": 0.98125,
+          "spikes_per_window": 0.9,
+          "active_neuron_pct": 16.363636363636363,
+          "ever_active_pct": 100.0
+        },
+        "layer1": {
+          "total_spikes": 10715,
+          "n_neurons": 32,
+          "n_steps": 24,
+          "n_windows": 110,
+          "n_slots": 84480,
+          "density": 0.12683475378787878,
+          "sparsity": 0.8731652462121212,
+          "spikes_per_window": 97.4090909090909,
+          "active_neuron_pct": 41.07954545454545,
+          "ever_active_pct": 65.625
+        },
+        "layer2": {
+          "total_spikes": 25047,
+          "n_neurons": 16,
+          "n_steps": 24,
+          "n_windows": 110,
+          "n_slots": 42240,
+          "density": 0.59296875,
+          "sparsity": 0.40703124999999996,
+          "spikes_per_window": 227.7,
+          "active_neuron_pct": 83.01136363636364,
+          "ever_active_pct": 100.0
+        }
+      },
+      "overall": {
+        "total_spikes": 35861,
+        "n_slots": 132000,
+        "density": 0.27167424242424243,
+        "sparsity": 0.7283257575757576,
+        "spikes_per_window": 326.0090909090909,
+        "note": "aggregate over the spiking stages (input encoder + 2 LIF layers); the leaky-integrator readout does not spike"
+      }
+    },
+    "op_counts": {
+      "snn": {
+        "unit": "AC (accumulate = one addition per spike per fan-out synapse)",
+        "event_driven": true,
+        "projections": {
+          "fc1  (in->H1)": {
+            "driven_by_spikes": 99,
+            "fan_out": 32,
+            "ac_ops": 3168,
+            "dense_ref_ops": 168960,
+            "pct_of_ops": 1.5867371215346473
+          },
+          "fc2  (H1->H2)": {
+            "driven_by_spikes": 10715,
+            "fan_out": 16,
+            "ac_ops": 171440,
+            "dense_ref_ops": 1351680,
+            "pct_of_ops": 85.86812251133205
+          },
+          "fc_out (H2->1)": {
+            "driven_by_spikes": 25047,
+            "fan_out": 1,
+            "ac_ops": 25047,
+            "dense_ref_ops": 42240,
+            "pct_of_ops": 12.545140367133305
+          }
+        },
+        "total_ac_ops": 199655,
+        "ops_per_window": 1815.0454545454545,
+        "dense_ref_ops": 1562880,
+        "sparsity_speedup_vs_dense_snn": 7.82790313290426
+      },
+      "lstm": {
+        "unit": "MAC (multiply-accumulate on real operands)",
+        "event_driven": false,
+        "macs_per_step": 528,
+        "gate_breakdown": {
+          "W_ih": 44,
+          "W_hh": 484
+        },
+        "steps_per_window": 24,
+        "head_macs_per_window": 11,
+        "ops_per_window": 12683,
+        "total_mac_ops": 1395130,
+        "note": "paid on every timestep regardless of input activity (no silent path)"
+      },
+      "synaptic_op_basis": {
+        "snn_ac_ops": 199655,
+        "lstm_mac_ops": 1395130,
+        "lstm_over_snn": 6.987703789036087,
+        "interpretation": "the SNN performs ~7.0x fewer synaptic operations than the LSTM on the same test stream (raw op count, AC vs MAC counted 1:1)"
+      },
+      "excluded_overhead": {
+        "note": "order-of-magnitude only; excluded from the synaptic-op counts on both sides. Shown so the synaptic-op ratio is not oversold.",
+        "snn_dense_overhead_ops_approx": 509520,
+        "lstm_elementwise_overhead_ops_approx": 435600
+      },
+      "count_everything_basis": {
+        "snn_all_ops_approx": 709175,
+        "lstm_all_ops_approx": 1830730,
+        "lstm_over_snn_approx": 2.5814925794056474,
+        "note": "if the excluded per-neuron/elementwise overhead is folded back in on both sides, the gap narrows -- reported honestly, not hidden. The synaptic-op idealization holds better at larger scale where synapses dominate."
+      },
+      "framing": [
+        "The op ratio is MUCH smaller than the '98% input-silence / 72.8% overall-silence' headline from 7.1 might suggest. Reason: the silent delta encoder contributes almost no compute (fc1 = 1.6% of SNN ops), so '% of spike slots silent' is NOT a compute-savings number. The op budget lives in the dense middle projection (fc2).",
+        "Where the spikes are is NOT where the compute is. Layer2 emits the MOST spikes (25,047, the majority) but only 12.5% of the ops, because its fan-out is 1. fc2 dominates (~86% of ops), driven by layer1's 10,715 spikes into 16 neurons. Fan-out flips the ranking -- so layer2's density matters less for OPS than its raw spike count did.",
+        "AC and MAC are counted 1:1 here, which understates the SNN's ENERGY lead (a MAC costs more than an AC). That per-op energy weighting is 7.3, deliberately not applied to this raw count."
+      ]
+    },
+    "energy_proxy": {
+      "synaptic_op_basis": {
+        "snn_energy_uJ": 0.1796895,
+        "lstm_energy_uJ": 6.417597999999999,
+        "op_count_ratio_lstm_over_snn": 6.987703789036087,
+        "energy_ratio_lstm_over_snn": 35.71493047729555,
+        "decomposition": "7.0x fewer ops  x  5.1x cheaper per op  =  ~36x less energy",
+        "basis": "standard SNN-energy methodology: count synaptic ops, weight AC vs MAC"
+      },
+      "count_everything_basis": {
+        "snn_energy_pJ_approx": 638257.5,
+        "lstm_energy_pJ_approx": 6809637.999999999,
+        "op_count_ratio_lstm_over_snn": 2.5814925794056474,
+        "energy_ratio_lstm_over_snn": 10.669107687727914,
+        "note": "rough; overhead priced at E_AC on both sides (a floor that slightly flatters the SNN). Included so the 2.6x op figure carries into energy terms."
+      },
+      "bottom_line": "Headline energy proxy: the SNN uses roughly ~36x less energy than the LSTM on the standard synaptic-op basis (0.18 uJ vs 6.42 uJ over the test stream), narrowing to ~11x if all arithmetic is counted. Both are estimates from literature-typical per-op costs, not measured."
+    },
+    "caveats": [
+      "ESTIMATE only -- rests on literature-typical per-op costs (Horowitz ISSCC 2014, 45 nm, 32-bit float), NOT a measured hardware result.",
+      "Counts ARITHMETIC only. It excludes MEMORY MOVEMENT / dataflow / control, which typically DOMINATE real system energy (a 32-bit DRAM read ~640 pJ is ~100x a MAC) -- Horowitz's own central point. So this reflects arithmetic intensity, not full-system energy.",
+      "Two bases are reported and both matter: ~7.0x fewer ops / ~36x less energy on the synaptic-op basis, narrowing to ~2.6x ops / ~11x energy if all per-neuron overhead is counted. Never quote only the larger figure.",
+      "The '72.8% of spike slots silent' sparsity headline is NOT a compute-savings number: the silent encoder is only ~1.6% of the SNN's ops; compute concentrates in the dense fc2 projection."
+    ]
+  },
+  "provenance": {
+    "note": "Rebuilt from the trained checkpoints by the analysis functions, then cross-checked against these per-task artifacts (see sanity_check).",
+    "detection.snn": "models/snn_test_metrics.json (5.4)",
+    "detection.lstm": "models/lstm_test_metrics.json (6.3)",
+    "detection.framing": "models/detection_comparison.json (6.4)",
+    "energy.snn_spike_activity": "models/snn_energy.json (7.1)",
+    "energy.op_counts": "models/compute_estimate.json (7.2)",
+    "energy.energy_proxy": "models/energy_proxy.json (7.3)",
+    "checkpoints": [
+      "models/snn.pth",
+      "models/lstm.pth"
+    ]
+  }
+}

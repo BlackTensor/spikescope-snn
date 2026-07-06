@@ -1,0 +1,16 @@
+# SpikeScope — native Streamlit theme (Phase 9.1).
+# Mirrors the LOCKED dark-technical palette used by src/viz/plots.py so the
+# app widgets/sidebar and the static PNG assets read as one product.
+[theme]
+base = "dark"
+primaryColor = "#58a6ff"          # brand blue (ON / probability accent)
+backgroundColor = "#0e1117"        # figure/app background
+secondaryBackgroundColor = "#161b22"  # panels, sidebar, cards
+textColor = "#c9d1d9"              # foreground text
+font = "sans serif"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false

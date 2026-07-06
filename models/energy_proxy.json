@@ -1,0 +1,27 @@
+{
+  "phase": "7.3",
+  "label": "ENERGY ESTIMATE -- a proxy from literature-typical per-op costs (Horowitz 2014, 45 nm, 32-bit float), NOT a measured hardware result; counts arithmetic only, ignores memory/dataflow.",
+  "per_op_cost_pJ": {
+    "E_AC": 0.9,
+    "E_MAC": 4.6,
+    "ratio_MAC_over_AC": 5.111111111111111,
+    "source": "Horowitz, ISSCC 2014 (45 nm, 32-bit FP add 0.9 pJ, FP MAC 4.6 pJ); AC/MAC convention as in Sengupta 2019, Rathi & Roy 2021"
+  },
+  "headline_synaptic_op_basis": {
+    "snn_energy_pJ": 179689.5,
+    "lstm_energy_pJ": 6417597.999999999,
+    "snn_energy_uJ": 0.1796895,
+    "lstm_energy_uJ": 6.417597999999999,
+    "lstm_over_snn": 35.71493047729555,
+    "decomposition": "7.0x fewer ops  x  5.1x cheaper per op  =  ~36x less energy",
+    "op_count_ratio": 6.987703789036087
+  },
+  "count_everything_basis": {
+    "snn_energy_pJ_approx": 638257.5,
+    "lstm_energy_pJ_approx": 6809637.999999999,
+    "lstm_over_snn_approx": 10.669107687727914,
+    "op_count_ratio": 2.5814925794056474,
+    "note": "rough; overhead priced at E_AC on both sides (a floor that slightly flatters the SNN). Included so the 2.6x op figure carries into energy terms."
+  },
+  "bottom_line": "Headline energy proxy: the SNN uses roughly ~36x less energy than the LSTM on the standard synaptic-op basis (0.18 uJ vs 6.42 uJ over the test stream), narrowing to ~11x if all arithmetic is counted. Both are estimates from literature-typical per-op costs, not measured."
+}

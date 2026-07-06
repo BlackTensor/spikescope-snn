@@ -1,0 +1,59 @@
+{
+  "phase": "7.1",
+  "model": "snn",
+  "checkpoint": {
+    "epoch": 64,
+    "val_loss": 0.4517318904399872,
+    "path": "C:\\Users\\shaya\\OneDrive\\Desktop\\Projects\\spikescope-snn\\models\\snn.pth"
+  },
+  "test_region": "W2 (held-out; never seen in training or model selection)",
+  "n_test_windows": 110,
+  "n_test_positive_windows": 19,
+  "window_len": 24,
+  "layers": {
+    "input": {
+      "total_spikes": 99,
+      "n_neurons": 2,
+      "n_steps": 24,
+      "n_windows": 110,
+      "n_slots": 5280,
+      "density": 0.01875,
+      "sparsity": 0.98125,
+      "spikes_per_window": 0.9,
+      "active_neuron_pct": 16.363636363636363,
+      "ever_active_pct": 100.0
+    },
+    "layer1": {
+      "total_spikes": 10715,
+      "n_neurons": 32,
+      "n_steps": 24,
+      "n_windows": 110,
+      "n_slots": 84480,
+      "density": 0.12683475378787878,
+      "sparsity": 0.8731652462121212,
+      "spikes_per_window": 97.4090909090909,
+      "active_neuron_pct": 41.07954545454545,
+      "ever_active_pct": 65.625
+    },
+    "layer2": {
+      "total_spikes": 25047,
+      "n_neurons": 16,
+      "n_steps": 24,
+      "n_windows": 110,
+      "n_slots": 42240,
+      "density": 0.59296875,
+      "sparsity": 0.40703124999999996,
+      "spikes_per_window": 227.7,
+      "active_neuron_pct": 83.01136363636364,
+      "ever_active_pct": 100.0
+    }
+  },
+  "overall": {
+    "total_spikes": 35861,
+    "n_slots": 132000,
+    "density": 0.27167424242424243,
+    "sparsity": 0.7283257575757576,
+    "spikes_per_window": 326.0090909090909,
+    "note": "aggregate over the spiking stages (input encoder + 2 LIF layers); the leaky-integrator readout does not spike"
+  }
+}

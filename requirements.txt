@@ -1,0 +1,23 @@
+# SpikeScope — pinned dependencies (CPU-only, free, local).
+# Verified installable on Python 3.14 (Windows) as of 2026-07-02.
+#
+# torch: CPU-only build.
+#   - On Windows/macOS, the default PyPI wheel below is already CPU-only.
+#   - On Linux, the default PyPI wheel bundles CUDA; install the CPU build with:
+#       pip install torch==2.12.1 --index-url https://download.pytorch.org/whl/cpu
+torch==2.12.1
+
+# Core numerics / data
+numpy==2.5.0
+pandas==3.0.3
+scikit-learn==1.9.0
+
+# Plotting
+matplotlib==3.11.0
+plotly==6.8.0
+
+# Web app
+streamlit==1.58.0
+
+# Data download
+requests==2.34.2

@@ -1,0 +1,73 @@
+{
+  "phase": "7.2",
+  "test_region": "W2 (held-out; 110 windows x 24 steps)",
+  "n_test_windows": 110,
+  "window_len": 24,
+  "snn": {
+    "unit": "AC (accumulate = one addition per spike per fan-out synapse)",
+    "event_driven": true,
+    "projections": {
+      "fc1  (in->H1)": {
+        "driven_by_spikes": 99,
+        "fan_out": 32,
+        "ac_ops": 3168,
+        "dense_ref_ops": 168960,
+        "pct_of_ops": 1.5867371215346473
+      },
+      "fc2  (H1->H2)": {
+        "driven_by_spikes": 10715,
+        "fan_out": 16,
+        "ac_ops": 171440,
+        "dense_ref_ops": 1351680,
+        "pct_of_ops": 85.86812251133205
+      },
+      "fc_out (H2->1)": {
+        "driven_by_spikes": 25047,
+        "fan_out": 1,
+        "ac_ops": 25047,
+        "dense_ref_ops": 42240,
+        "pct_of_ops": 12.545140367133305
+      }
+    },
+    "total_ac_ops": 199655,
+    "ops_per_window": 1815.0454545454545,
+    "dense_ref_ops": 1562880,
+    "sparsity_speedup_vs_dense_snn": 7.82790313290426
+  },
+  "lstm": {
+    "unit": "MAC (multiply-accumulate on real operands)",
+    "event_driven": false,
+    "macs_per_step": 528,
+    "gate_breakdown": {
+      "W_ih": 44,
+      "W_hh": 484
+    },
+    "steps_per_window": 24,
+    "head_macs_per_window": 11,
+    "ops_per_window": 12683,
+    "total_mac_ops": 1395130,
+    "note": "paid on every timestep regardless of input activity (no silent path)"
+  },
+  "headline_synaptic_ops": {
+    "snn_ac_ops": 199655,
+    "lstm_mac_ops": 1395130,
+    "lstm_over_snn": 6.987703789036087,
+    "interpretation": "the SNN performs ~7.0x fewer synaptic operations than the LSTM on the same test stream (raw op count, AC vs MAC counted 1:1)"
+  },
+  "excluded_overhead": {
+    "note": "order-of-magnitude only; excluded from the synaptic-op counts on both sides. Shown so the synaptic-op ratio is not oversold.",
+    "snn_dense_overhead_ops_approx": 509520,
+    "lstm_elementwise_overhead_ops_approx": 435600
+  },
+  "count_everything_check": {
+    "snn_all_ops_approx": 709175,
+    "lstm_all_ops_approx": 1830730,
+    "lstm_over_snn_approx": 2.5814925794056474,
+    "note": "if the excluded per-neuron/elementwise overhead is folded back in on both sides, the gap narrows -- reported honestly, not hidden. The synaptic-op idealization holds better at larger scale where synapses dominate."
+  },
+  "honesty": [
+    "The op ratio is MUCH smaller than the '98% input-silence / 72.8% overall-silence' headline from 7.1 might suggest. Reason: the silent delta encoder contributes almost no compute (fc1 = 1.6% of SNN ops), so '% of spike slots silent' is NOT a compute-savings number. The op budget lives in the dense middle projection (fc2).",
+    "Where the spikes are is NOT where the compute is. Layer2 emits the MOST spikes (25,047, the majority) but only 12.5% of the ops, because its fan-out is 1. fc2 dominates (~86% of ops), driven by layer1's 10,715 spikes into 16 neurons. Fan-out flips the ranking -- so layer2's density matters less for OPS than its raw spike count did.",
+    "AC and MAC are counted 1:1 here, which understates the SNN's ENERGY lead (a MAC costs more than an AC). That per-op energy weighting is 7.3, deliberately not applied to this raw count."
+  ]
+}

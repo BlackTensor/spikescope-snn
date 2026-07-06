@@ -1,0 +1,40 @@
+{
+  "model": "snn",
+  "phase": "5.4",
+  "checkpoint": {
+    "epoch": 64,
+    "val_loss": 0.4517318904399872,
+    "path": "C:\\Users\\shaya\\OneDrive\\Desktop\\Projects\\spikescope-snn\\models\\snn.pth"
+  },
+  "test_region": "W2 (held-out, never seen in training or model selection)",
+  "n_test_windows": 110,
+  "n_test_positive_windows": 19,
+  "base_rate": 0.17272727191448212,
+  "pr_auc": 0.49448473732376147,
+  "default": {
+    "label": "default (untouched baseline)",
+    "threshold": 0.5,
+    "precision": 0.3333333333333333,
+    "recall": 0.10526315789473684,
+    "f1": 0.16,
+    "pr_auc": 0.49448473732376147,
+    "tp": 2,
+    "fp": 4,
+    "fn": 17,
+    "tn": 87
+  },
+  "tuned": {
+    "label": "tuned (max-F1 threshold selected on FIT set only, never test)",
+    "threshold": 0.5841594338417053,
+    "selected_on": "fit windows (training region, all 19 W1 positives)",
+    "fit_f1_at_threshold": 0.3243243243243243,
+    "precision": 0.6666666666666666,
+    "recall": 0.10526315789473684,
+    "f1": 0.18181818181818182,
+    "pr_auc": 0.49448473732376147,
+    "tp": 2,
+    "fp": 1,
+    "fn": 17,
+    "tn": 90
+  }
+}

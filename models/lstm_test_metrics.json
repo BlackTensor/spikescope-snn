@@ -1,0 +1,40 @@
+{
+  "model": "lstm",
+  "phase": "6.3",
+  "checkpoint": {
+    "epoch": 86,
+    "val_loss": 0.0008558938279747963,
+    "path": "C:\\Users\\shaya\\OneDrive\\Desktop\\Projects\\spikescope-snn\\models\\lstm.pth"
+  },
+  "test_region": "W2 (held-out, never seen in training or model selection)",
+  "n_test_windows": 110,
+  "n_test_positive_windows": 19,
+  "base_rate": 0.17272727191448212,
+  "pr_auc": 0.2223643985397824,
+  "default": {
+    "label": "default (untouched baseline)",
+    "threshold": 0.5,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "pr_auc": 0.2223643985397824,
+    "tp": 0,
+    "fp": 0,
+    "fn": 19,
+    "tn": 91
+  },
+  "tuned": {
+    "label": "tuned (max-F1 threshold selected on FIT set only, never test)",
+    "threshold": 0.7985498309135437,
+    "selected_on": "fit windows (training region, all 19 W1 positives)",
+    "fit_f1_at_threshold": 0.7142857142857143,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "pr_auc": 0.2223643985397824,
+    "tp": 0,
+    "fp": 0,
+    "fn": 19,
+    "tn": 91
+  }
+}

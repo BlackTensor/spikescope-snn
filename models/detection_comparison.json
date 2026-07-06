@@ -1,0 +1,60 @@
+{
+  "phase": "6.4",
+  "test_region": "W2 (held-out; never seen in training or model selection)",
+  "n_test_windows": 110,
+  "n_test_positive_windows": 19,
+  "base_rate": 0.17272727191448212,
+  "models": {
+    "snn": {
+      "name": "SNN (delta encoder + LIF)",
+      "params": 641,
+      "pr_auc": 0.49448473732376147,
+      "pr_auc_over_base": 2.862806387450979,
+      "default": {
+        "threshold": 0.5,
+        "precision": 0.3333333333333333,
+        "recall": 0.10526315789473684,
+        "f1": 0.16
+      },
+      "tuned": {
+        "threshold": 0.5841594338417053,
+        "precision": 0.6666666666666666,
+        "recall": 0.10526315789473684,
+        "f1": 0.18181818181818182
+      },
+      "generalization": {
+        "fit_f1_tuned": 0.3243243243243243,
+        "test_f1_tuned": 0.18181818181818182,
+        "gap": 0.14250614250614246
+      }
+    },
+    "lstm": {
+      "name": "LSTM (dense baseline)",
+      "params": 628,
+      "pr_auc": 0.2223643985397824,
+      "pr_auc_over_base": 1.2873728397092719,
+      "default": {
+        "threshold": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "tuned": {
+        "threshold": 0.7985498309135437,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "generalization": {
+        "fit_f1_tuned": 0.7142857142857143,
+        "test_f1_tuned": 0.0,
+        "gap": 0.7142857142857143
+      }
+    }
+  },
+  "framing": [
+    "On the held-out W2 anomaly the SNN outperforms the LSTM on EVERY metric: it ranks anomalies far better (PR-AUC 0.494 vs 0.222; ~2.9x vs ~1.3x the 0.173 base rate), and it is the ONLY model that flags any true W2 window at either threshold -- the LSTM detects nothing (P=R=F1=0).",
+    "The story is GENERALIZATION, not capacity. The two models have near-equal parameter budgets (SNN 641, LSTM 628) and the LSTM actually scored HIGHER on the training anomaly W1 (fit-F1 0.71 vs the SNN's 0.32). But W1 and W2 are different anomaly SHAPES: W1 is spiky, high-variance activity near the training baseline; W2 is a sustained downward LEVEL SHIFT onto a lower-valued regime. The dense LSTM reads the raw signal and overfit W1's shape, so it treats W2's low flat values as 'very normal' (it assigns the true W2 windows the lowest scores of all). The SNN's delta encoder responds to CHANGE, not absolute level, so it fires at the W2 onset even though it never saw a level-shift anomaly in training -- that is why it transfers.",
+    "HONESTY CAVEATS (do not oversell): (1) the SNN's absolute detection is still weak -- recall 0.105, it catches the W2 onset/edge but misses the flat plateau interior (the delta trade-off flagged in 3.4/5.4). 'SNN beats LSTM' here means 'catches the onset vs catches nothing', not 'solves the task'. (2) This rests on a SINGLE held-out anomaly event (19 windows; the whole dataset has only two labeled anomalies), so it is an illustrative generalization contrast, not a statistically robust benchmark. (3) The energy/compute comparison -- the project's actual headline -- is Phase 7; this table is detection quality only."
+  ]
+}
